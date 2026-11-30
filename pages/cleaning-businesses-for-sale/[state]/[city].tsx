@@ -135,7 +135,7 @@ export const getStaticProps: GetStaticProps<CityPageProps> = async context => {
   const { data: listings, error } = await supabaseDealLedger
     .from('cleaning_listings_direct')
     .select(
-      'id, header, price, city, state, cash_flow, revenue, image_url, location, category, days_on_market, scraped_at'
+      'id, header, price, city, state, cash_flow, revenue, image_url, location, category, scraped_at'
     )
     .in('state', stateVariants(stateParam))
     .or(cityFilter)
@@ -165,7 +165,9 @@ export const getStaticProps: GetStaticProps<CityPageProps> = async context => {
     image_url: l.image_url,
     location: l.location,
     category: l.category,
-    days_on_market: l.days_on_market
+    // Never publish a days-on-market figure, page source included. Leaving
+    // it out also keeps summarize() from computing a median for the props.
+    days_on_market: null
   }));
 
   // Statewide figures from the same view, so city and state compare like
@@ -173,7 +175,7 @@ export const getStaticProps: GetStaticProps<CityPageProps> = async context => {
   const [{ data: stateRows }, { data: stateStat }] = await Promise.all([
     supabaseDealLedger
       .from('cleaning_listings_direct')
-      .select('price, cash_flow, days_on_market, category')
+      .select('price, cash_flow, category')
       .in('state', stateVariants(stateParam)),
     supabaseDealLedger
       .from('market_stats_state')
