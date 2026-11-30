@@ -97,7 +97,9 @@ export async function queryListings(searchParams: ListingsParams) {
     state:                 r.state,
     city:                  r.city,
     category:              r.category,
-    days_on_market:        r.days_on_market,
+    // Sorted and filtered by DOM, but the figure itself is never published:
+    // /listings is server-rendered, so it would land in the page source.
+    days_on_market:        null,
     listing_views:         r.listing_views,
     estimated_listed_date: r.estimated_listed_date,
     first_seen:            r.first_seen,
@@ -111,7 +113,7 @@ export async function queryListings(searchParams: ListingsParams) {
     direct_broker_url:     r.direct_broker_url,
     quality_tier:          r.quality_tier   || 'Unverified',
     quality_score:         r.quality_score  || 0,
-    dom_badge:             domBadge(r.days_on_market),
+    dom_badge:             domBadge(null),
   }));
 
   // Sort by quality tier (Verified first), preserving DOM order within tier.

@@ -221,7 +221,8 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
           scraped_at: dlData.first_seen,
           quality_score: dlData.quality_score,
           quality_tier: dlData.quality_tier,
-          days_on_market: dlData.days_on_market,
+          // Never publish a days-on-market figure, page source included.
+          days_on_market: null,
           listing_views: dlData.listing_views,
           estimated_listed_date: dlData.estimated_listed_date,
           first_seen: dlData.first_seen,
