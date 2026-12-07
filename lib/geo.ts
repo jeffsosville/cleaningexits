@@ -101,6 +101,13 @@ export const CITY_ALIASES: Record<string, string> = {
   'fl/duval-county': 'jacksonville',
   'fl/dade-county': 'miami',
   'ny/harlem': 'manhattan',
+  // Queens neighborhoods, folded the same way as Harlem.
+  'ny/flushing': 'queens',
+  'ny/ridgewood': 'queens',
+  // Misspelled or prefixed in the broker text.
+  'fl/laudedale-lakes': 'lauderdale-lakes',
+  'md/tacoma-park': 'takoma-park',
+  'fl/specialist-tampa': 'tampa',
   'ca/los-angeles': 'los-angeles-county',
   'nj/camden': 'camden-county',
   'nj/union': 'union-county',
