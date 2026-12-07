@@ -2,9 +2,12 @@
 // Geo pages, deliberately gated.
 //
 // getStaticPaths only emits states clearing cfg.geoThreshold active listings.
-// fallback:false means a state below the bar returns 404 rather than a thin
-// page. This is the whole point: 50 near-empty state pages is the pattern that
-// gets programmatic content deindexed. Pages appear as inventory earns them.
+// A state below the bar never gets a thin page here. For cleaning it
+// redirects (temporarily) to its /cleaning-businesses-for-sale/{st} page, so a
+// state that dips under the line after being published doesn't 404; other
+// verticals have no such page and still 404. This is the whole point: 50
+// near-empty state pages is the pattern that gets programmatic content
+// deindexed. Pages appear as inventory earns them.
 
 import Head from 'next/head';
 import BaseStyles from '../../components/BaseStyles';
@@ -240,25 +243,45 @@ export async function getStaticPaths() {
   const states = await getPublishableStates(cfg.vertical, cfg.geoThreshold);
   return {
     paths: states.map((s) => ({ params: { state: s.state_norm.toLowerCase() } })),
-    fallback: false, // below threshold = 404, not a thin page
+    // 'blocking' so a state that has fallen below the bar reaches
+    // getStaticProps and can redirect instead of 404ing.
+    fallback: 'blocking',
   };
 }
 
 export async function getStaticProps({ params }) {
   const cfg = getSiteConfig();
   const code = String(params.state).toUpperCase();
+  // Only real two-letter codes, lowercase: fallback no longer 404s the rest.
+  if (!STATE_NAMES[code] || params.state !== code.toLowerCase()) {
+    return { notFound: true, revalidate: 3600 };
+  }
+
+  // Below the bar: cleaning has an older state page that is the indexable one
+  // for these states (it redirects back here once the state clears the bar).
+  // Checked before the heavier queries below.
+  const stat = await getStateStat(cfg.vertical, code);
+  if (!stat || stat.active_count < cfg.geoThreshold) {
+    if (cfg.vertical === 'cleaning') {
+      return {
+        redirect: {
+          destination: `/cleaning-businesses-for-sale/${code.toLowerCase()}`,
+          permanent: false,
+        },
+        revalidate: 3600,
+      };
+    }
+    return { notFound: true, revalidate: 3600 };
+  }
 
   // City pages only exist for cleaning. Linking them from here gives the
   // indexed city pages an indexable parent instead of leaving the sitemap as
   // their only way in.
-  const [stat, national, listings, cities] = await Promise.all([
-    getStateStat(cfg.vertical, code),
+  const [national, listings, cities] = await Promise.all([
     getNationalStats(cfg.vertical),
     getListings(cfg.vertical, { stateCode: code, status: 'active', limit: 60 }),
     cfg.vertical === 'cleaning' ? getIndexableCities(code) : Promise.resolve([]),
   ]);
-
-  if (!stat || stat.active_count < cfg.geoThreshold) return { notFound: true };
 
   return {
     props: {

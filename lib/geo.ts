@@ -150,6 +150,12 @@ export const CITY_ALIASES: Record<string, string> = {
   'ok/near-jenks': 'jenks',
   'tx/in-amarillo': 'amarillo',
   'fl/franchise-pensacola': 'pensacola',
+  'ny/rd-rochester': 'rochester',
+  'fl/in-holiday': 'holiday',
+  // Abbreviated or sub-area names for a city or county that has its own page.
+  'pa/phila': 'philadelphia',
+  'tx/northeast-houston': 'houston',
+  'fl/west-broward': 'broward-county',
 };
 
 export function canonicalCitySlug(state: string, slug: string): string {
