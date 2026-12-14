@@ -141,12 +141,14 @@ export const getStaticProps: GetStaticProps = async () => {
   
   const { data: allListings } = await supabaseDealLedger
     .from('cleaning_listings_direct')
-    .select('*')
+    // Only the fields the cards render. select('*') shipped days_on_market and
+    // every broker URL in __NEXT_DATA__; brokers are revealed on /listing/{id}.
+    .select('id, header, price, cash_flow, revenue, state, city, image_url')
     .not('price', 'is', null)
     .not('state', 'is', null);
 
   const listings = (allListings || []).filter(listing => {
-    const searchText = `${listing.header} ${listing.notes}`.toLowerCase();
+    const searchText = `${listing.header}`.toLowerCase();
     return keywords.some(keyword => searchText.includes(keyword));
   }).slice(0, 50);
 

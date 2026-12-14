@@ -156,6 +156,12 @@ export const CITY_ALIASES: Record<string, string> = {
   'pa/phila': 'philadelphia',
   'tx/northeast-houston': 'houston',
   'fl/west-broward': 'broward-county',
+  // "AVAILABLE" status tag glued onto the city; Astoria and Long Island City
+  // ("Island City" after truncation) are Queens neighborhoods.
+  'ny/available-brooklyn': 'brooklyn',
+  'ny/available-bronx': 'bronx',
+  'ny/available-astoria': 'queens',
+  'ny/island-city': 'queens',
 };
 
 export function canonicalCitySlug(state: string, slug: string): string {
