@@ -36,11 +36,22 @@ const plausible = (l: FeedListing) => !l.price || !l.cash_flow || l.cash_flow < 
 
 export async function buildWeekly(): Promise<WeeklyContent> {
   const dl = createClient(DL_URL, DL_KEY, { auth: { persistSession: false } });
-  const [{ data, error }, ours] = await Promise.all([
-    dl.rpc('vertical_feed_listings', { p_vertical: BRAND.vertical, p_days: 14 }),
+  // The feed query occasionally times out (it cost CleaningExits the Dec 14 issue), so try it 3 times.
+  const feed = async () => {
+    let last: unknown;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const { data, error } = await dl.rpc('vertical_feed_listings', { p_vertical: BRAND.vertical, p_days: 14 });
+      if (!error) return data;
+      last = error;
+      console.warn(`vertical_feed_listings attempt ${attempt} failed`, error);
+      if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 5000));
+    }
+    throw last;
+  };
+  const [data, ours] = await Promise.all([
+    feed(),
     getOurListings().catch(() => [] as OurListing[]),
   ]);
-  if (error) throw error;
   const all = ((data || []) as FeedListing[]).filter(plausible);
 
   const fresh = all.filter((l) => l.is_new).sort((a, b) => (b.cash_flow || 0) - (a.cash_flow || 0)).slice(0, 6);
