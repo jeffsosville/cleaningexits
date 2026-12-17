@@ -1,5 +1,7 @@
 {
   "crons": [
-    { "path": "/api/newsletter/weekly", "schedule": "0 13 * * 1" }
+    { "path": "/api/newsletter/weekly", "schedule": "0 13 * * 1" },
+    { "path": "/api/newsletter/weekly", "schedule": "0 15 * * 1" },
+    { "path": "/api/newsletter/weekly", "schedule": "0 18 * * 1" }
   ]
 }
